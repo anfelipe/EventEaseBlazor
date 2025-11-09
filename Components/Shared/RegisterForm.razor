@@ -1,0 +1,66 @@
+﻿@inject EventService EventService
+@inject UserStateService UserStateService
+@inject NavigationManager Navigation
+
+@implements IDisposable
+
+<div class="registration-form">
+  <EditForm Model="@Registration" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Full Name</label>
+      <InputText id="name" class="form-control" @bind-Value="Registration.Name" />
+      <ValidationMessage For="@(() => Registration.Name)" />
+    </div>
+
+    <div class="mb-3">
+      <label for="email" class="form-label">Email</label>
+      <InputText id="email" class="form-control" @bind-Value="Registration.Email" />
+      <ValidationMessage For="@(() => Registration.Email)" />
+    </div>
+
+    @if (!UserStateService.IsLoggedIn)
+    {
+      <div class="alert alert-warning">
+        You must be logged in to register for this event.
+      </div>
+    }
+    else
+    {
+      <button type="submit" class="btn btn-primary" disabled="@(!UserStateService.IsLoggedIn)">
+        Register
+      </button>
+    }
+
+  </EditForm>
+</div>
+
+@code {
+
+  [Parameter]
+  public int EventId { get; set; }
+
+  private Register Registration { get; set; } = new();
+
+  protected override void OnInitialized()
+  {
+    UserStateService.OnChange += StateHasChanged;
+  }
+
+  protected override void OnParametersSet()
+  {
+    Registration.EventId = EventId;
+  }
+
+  public void Dispose(){
+    UserStateService.OnChange -= StateHasChanged;
+  }
+
+  private void HandleValidSubmit()
+  {
+    EventService.RegisterForEvent(Registration);
+    Navigation.NavigateTo($"/event/{EventId}");
+  }
+}

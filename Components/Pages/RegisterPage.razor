@@ -1,0 +1,34 @@
+﻿@page "/register/{id:int}"
+
+@inject EventService EventService
+@inject UserStateService UserStateService
+@inject NavigationManager Navigation
+
+@if (eventItem == null)
+{
+  <p>Loading event information...</p>
+}
+else
+{
+  <div class="registration-page">
+    <h1>Register for @eventItem.Name</h1>
+    <p>@eventItem.Date.ToString("MMMM dd, yyyy") at @eventItem.Location</p>
+
+    <RegisterForm EventId="Id" />
+  </div>
+}
+
+
+@code {
+  [Parameter]
+  public int Id { get; set; }
+
+  private Event? eventItem;
+  
+
+  protected override void OnParametersSet()
+  {
+    eventItem = EventService.GetEvent(Id);
+  }
+  
+}

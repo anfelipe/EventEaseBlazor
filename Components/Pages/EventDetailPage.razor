@@ -1,0 +1,88 @@
+﻿@page "/event/{id:int}"
+
+@inject EventService EventService
+@inject NavigationManager Navigation
+
+@if (eventDetails == null)
+{
+  <p>Loading event details...</p>
+}
+else
+{
+  <div class="event-details">
+    <div class="row">
+      <div class="col-md-6">
+        <h1>@eventDetails.Name</h1>
+        <p><strong>Date:</strong> @eventDetails.Date.ToString("MMMM dd, yyyy h:mm tt")</p>
+        <p><strong>Location:</strong> @eventDetails.Location</p>
+        <p><strong>Attendance Tracker:</strong> @eventDetails.AttendanceTracker</p>
+        <p>@eventDetails.Description</p>
+        <a href="/register/@eventDetails.Id" class="btn btn-primary">Register</a>
+        <a href="/event" class="btn btn-outline-secondary">Back to Events</a>
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+    <h2>Registrations</h2>
+
+    @if (registers == null)
+    {
+      <p>Loading registrations...</p>
+    }
+    else if (!registers.Any())
+    {
+      <p>No registrations yet.</p>
+    }
+    else
+    {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var reg in registers)
+          {
+            <tr>
+              <td>@reg.Name</td>
+              <td>@reg.Email</td>
+              <td>
+                @{
+                  if (reg.Date is DateTime dt)
+                  {
+                    @dt.ToString("g")
+                  }
+                  else
+                  {
+                    @reg.Date
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+}
+
+@code {
+  [Parameter]
+  public int Id { get; set; }
+
+  private Event? eventDetails;
+  private IEnumerable<Register>? registers;
+
+  protected override void OnParametersSet()
+  {
+    eventDetails = EventService.GetEvent(Id);
+
+    // Cargar inscripciones específicas del evento y preparar las propiedades de la clase Register
+    var regsObj = EventService.GetRegistrations(Id);
+    registers = regsObj as IEnumerable<Register> ?? regsObj?.Cast<Register>();
+  }
+}
